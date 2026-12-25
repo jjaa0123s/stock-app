@@ -1,4 +1,4 @@
-const CACHE_NAME = 'v3-stock-shell-v1';
+const CACHE_NAME = 'v3-stock-shell-v3';
 const SHELL_FILES = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', (e) => {
