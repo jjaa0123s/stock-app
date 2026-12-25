@@ -1,0 +1,19 @@
+{
+  "id": "./index.html",
+  "name": "五關雙軌選股 v3.0",
+  "short_name": "五關選股",
+  "description": "台股量化五關雙軌選股與本機權重試算工具",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

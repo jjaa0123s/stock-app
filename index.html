@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0f172a" />
+<meta name="description" content="台股量化五關雙軌選股 v3.0 行動看板" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/png" href="./icon.png" />
+<link rel="apple-touch-icon" href="./icon.png" />
+<title>台股量化五關選股 v3.0</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #151e32;
+    --card-2: #1e293b;
+    --border: #293548;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0 0 74px 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    font-size: 14px; line-height: 1.45;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(11, 17, 32, 0.94); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .title-wrap h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+  .title-wrap .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .header-btns { display: flex; gap: 8px; }
+  .icon-btn {
+    background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer;
+  }
+  .icon-btn:active { opacity: 0.7; }
+  main { padding: 12px; max-width: 680px; margin: 0 auto; }
+
+  /* 統計看板 */
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .stat-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 6px; text-align: center;
+  }
+  .stat-box .num { font-size: 17px; font-weight: 700; }
+  .stat-box .lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .c-green { color: var(--green); }
+  .c-amber { color: var(--amber); }
+  .c-red { color: var(--red); }
+  .c-accent { color: var(--accent); }
+  .c-muted { color: var(--muted); }
+
+  /* 股票卡片 */
+  .stock-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin-bottom: 10px; cursor: pointer;
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .left-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rank-badge {
+    background: var(--card-2); color: var(--accent); font-weight: 700;
+    font-size: 12px; padding: 2px 7px; border-radius: 6px; min-width: 28px; text-align: center;
+  }
+  .stock-name { font-size: 16px; font-weight: 700; }
+  .stock-ticker { font-size: 12px; color: var(--muted); }
+  .tag {
+    font-size: 10px; padding: 2px 6px; border-radius: 4px;
+    background: var(--card-2); color: var(--muted);
+  }
+  .tag-strong { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+  .tag-hold { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+  .tag-warn { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+
+  .price-col { text-align: right; flex-shrink: 0; }
+  .price-val { font-size: 17px; font-weight: 700; }
+  .score-val { font-size: 11px; color: var(--accent); margin-top: 2px; }
+
+  .metrics-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border);
+  }
+  .metric { font-size: 11px; }
+  .metric .k { color: var(--muted); display: block; font-size: 10px; }
+  .metric .v { font-weight: 600; font-size: 12px; }
+
+  .detail-box {
+    display: none; margin-top: 10px; padding: 10px;
+    background: var(--card-2); border-radius: 8px; font-size: 12px;
+  }
+  .stock-card.open .detail-box { display: block; }
+  .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; }
+  .detail-grid div { display: flex; justify-content: space-between; }
+  .detail-grid span:first-child { color: var(--muted); }
+
+  /* 搜尋與篩選 */
+  .search-input {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--card); color: var(--text);
+    font-size: 14px; margin-bottom: 10px; outline: none;
+  }
+  .chip-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+  .chip {
+    flex-shrink: 0; padding: 5px 10px; border-radius: 16px; font-size: 12px;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer;
+  }
+  .chip.active { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 700; }
+
+  .sort-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; font-size: 12px; color: var(--muted);
+  }
+  select {
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 4px 8px; font-size: 12px;
+  }
+
+  /* 權重模擬器 */
+  .sim-panel {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px; margin-bottom: 12px;
+  }
+  .slider-group { margin-bottom: 12px; }
+  .slider-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  .sim-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+  .btn-primary {
+    background: var(--accent); color: #0f172a; border: none;
+    border-radius: 8px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 13px;
+  }
+  .btn-ghost {
+    background: transparent; color: var(--muted); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 12px;
+  }
+
+  /* 底部導覽列 */
+  nav.bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+    background: rgba(15, 23, 42, 0.96); border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(3, 1fr); height: 60px;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 11px; cursor: pointer; border: none; background: none;
+  }
+  .nav-item.active { color: var(--accent); font-weight: 700; }
+  .nav-item .ico { font-size: 18px; margin-bottom: 2px; }
+
+  /* 設定彈窗 */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; z-index: 50;
+    background: rgba(0, 0, 0, 0.72); align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; width: 100%; max-width: 440px;
+  }
+  .modal h2 { margin: 0 0 10px 0; font-size: 16px; }
+  .field-lbl { font-size: 12px; color: var(--muted); display: block; margin: 10px 0 4px; }
+  .text-input {
+    width: 100%; padding: 9px 10px; border-radius: 8px; font-size: 13px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  }
+  .status-banner {
+    background: var(--card-2); border-radius: 8px; padding: 8px 10px;
+    font-size: 12px; color: var(--amber); margin-bottom: 10px; display: none;
+  }
+  .empty-tip { text-align: center; color: var(--muted); padding: 36px 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-wrap">
+    <h1>五關雙軌選股 v3.0</h1>
+    <div class="sub" id="updatedText">尚未連線雲端資料</div>
+  </div>
+  <div class="header-btns">
+    <button class="icon-btn" onclick="fetchData(true)" title="強制重新抓取">🔄 更新</button>
+    <button class="icon-btn" onclick="openSettings()" title="設定 API">⚙️</button>
+  </div>
+</header>
+
+<main>
+  <div id="statusBanner" class="status-banner"></div>
+
+  <!-- 分頁 1：Top 20 -->
+  <section id="tab-top20">
+    <div class="stats-grid" id="statsGrid"></div>
+    <div id="top20List"></div>
+  </section>
+
+  <!-- 分頁 2：全數觀察池 -->
+  <section id="tab-pool" style="display:none;">
+    <input id="searchInput" class="search-input" placeholder="搜尋代號、名稱或產業（例如：2330、半導體）" oninput="renderPool()" />
+    <div class="chip-bar" id="filterChips">
+      <button class="chip active" data-filter="ALL" onclick="setPoolFilter('ALL', this)">全部</button>
+      <button class="chip" data-filter="STRONG" onclick="setPoolFilter('STRONG', this)">✅ 站上雙均線</button>
+      <button class="chip" data-filter="HOLD" onclick="setPoolFilter('HOLD', this)">🟡 守穩季線</button>
+      <button class="chip" data-filter="WARN" onclick="setPoolFilter('WARN', this)">⚠️ 跌破觀望</button>
+      <button class="chip" data-filter="上市" onclick="setPoolFilter('上市', this)">上市</button>
+      <button class="chip" data-filter="上櫃" onclick="setPoolFilter('上櫃', this)">上櫃</button>
+    </div>
+    <div class="sort-row">
+      <span id="poolCountText">共 0 檔</span>
+      <select id="poolSort" onchange="renderPool()">
+        <option value="score">依動態總分 (高→低)</option>
+        <option value="rev3mYoY">依近3月營收YoY (高→低)</option>
+        <option value="grossMargin">依毛利率 (高→低)</option>
+        <option value="ratio52w">依離52週高點比值 (高→低)</option>
+        <option value="rs60">依60日RS漲幅 (高→低)</option>
+      </select>
+    </div>
+    <div id="poolList"></div>
+  </section>
+
+  <!-- 分頁 3：本機權重模擬 -->
+  <section id="tab-sim" style="display:none;">
+    <div class="sim-panel">
+      <div style="font-weight:700; margin-bottom:10px;">本機權重試算（不修改雲端原表）</div>
+      <div class="slider-group">
+        <div class="slider-label"><span>離 52 週高點比值權重</span><strong id="wHighVal">40%</strong></div>
+        <input type="range" id="wHigh" min="0" max="100" step="5" value="40" oninput="renderSim()" />
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span>近 60 日 RS 強度權重</span><strong id="wRsVal">30%</strong></div>
+        <input type="range" id="wRs" min="0" max="100" step="5" value="30" oninput="renderSim()" />
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span>營收與毛利基本面權重</span><strong id="wFundVal">30%</strong></div>
+        <input type="range" id="wFund" min="0" max="100" step="5" value="30" oninput="renderSim()" />
+      </div>
+      <div class="sim-actions">
+        <label style="font-size:12px; display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="simOnlyPass" checked onchange="renderSim()" /> 只看通過均線標的
+        </label>
+        <button class="btn-ghost" onclick="resetSim()">恢復 40/30/30</button>
+      </div>
+    </div>
+    <div id="simList"></div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('top20', this)"><span class="ico">🏆</span>Top 20</button>
+  <button class="nav-item" onclick="switchTab('pool', this)"><span class="ico">🔍</span>觀察池</button>
+  <button class="nav-item" onclick="switchTab('sim', this)"><span class="ico">🎛️</span>權重試算</button>
+</nav>
+
+<!-- API 設定視窗 -->
+<div class="modal-bg" id="settingsModal">
+  <div class="modal">
+    <h2>雲端試算表連線設定</h2>
+    <label class="field-lbl">Apps Script 網頁應用程式網址（結尾為 /exec）</label>
+    <input id="apiUrlInput" class="text-input" placeholder="https://script.google.com/macros/s/.../exec" />
+    <label class="field-lbl">API 通行碼 Token（僅儲存在本機手機）</label>
+    <input id="apiTokenInput" type="password" class="text-input" placeholder="請輸入你在 Apps Script 設定的密碼" />
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <button class="btn-ghost" onclick="closeSettings()">取消</button>
+      <button class="btn-primary" onclick="saveSettings()">儲存並讀取</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 上傳公開 GitHub Pages 時務必維持留空，裝好 APK 後於手機右上角 ⚙️ 貼上即可
+  const DEFAULT_API_URL = '';
+  const DEFAULT_TOKEN = '';
+
+  const STORAGE_KEYS = {
+    URL: 'v3_api_url',
+    TOKEN: 'v3_api_token',
+    DATA: 'v3_cached_data'
+  };
+
+  let appData = null;
+  let poolFilter = 'ALL';
+
+  function init() {
+    // 1. 秒開：優先讀取手機本機快取
+    const cached = localStorage.getItem(STORAGE_KEYS.DATA);
+    if (cached) {
+      try {
+        appData = JSON.parse(cached);
+        renderAll();
+      } catch (e) {}
+    }
+
+    // 2. 檢查是否有設定 API 網址
+    const url = localStorage.getItem(STORAGE_KEYS.URL) || DEFAULT_API_URL;
+    if (!url) {
+      openSettings();
+    } else {
+      fetchData(false);
+    }
+  }
+
+  function showBanner(msg, isError) {
+    const el = document.getElementById('statusBanner');
+    if (!msg) { el.style.display = 'none'; return; }
+    el.textContent = msg;
+    el.style.color = isError ? '#f87171' : '#fbbf24';
+    el.style.display = 'block';
+  }
+
+  async function fetchData(forceRefresh) {
+    const baseUrl = (localStorage.getItem(STORAGE_KEYS.URL) || DEFAULT_API_URL).trim();
+    const token = (localStorage.getItem(STORAGE_KEYS.TOKEN) || DEFAULT_TOKEN).trim();
+    if (!baseUrl) { openSettings(); return; }
+
+    showBanner(forceRefresh ? '正在向雲端試算表拉取最新資料...' : '背景同步最新資料中...', false);
+
+    try {
+      const params = new URLSearchParams();
+      if (token) params.set('token', token);
+      if (forceRefresh) params.set('refresh', '1');
+      const reqUrl = params.toString() ? `${baseUrl}?${params.toString()}` : baseUrl;
+
+      const res = await fetch(reqUrl, { method: 'GET', redirect: 'follow' });
+      const data = await res.json();
+
+      if (data.error) {
+        showBanner('連線失敗：' + data.error, true);
+        return;
+      }
+
+      appData = data;
+      localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(data));
+      renderAll();
+      showBanner('', false);
+    } catch (err) {
+      showBanner('讀取失敗，請確認網址為 /exec 結尾、密碼正確且網路正常（目前顯示本機快取）', true);
+    }
+  }
+
+  function renderAll() {
+    if (!appData) return;
+    document.getElementById('updatedText').textContent = '更新：' + (appData.updatedAt || '-');
+    renderStats();
+    renderTop20();
+    renderPool();
+    renderSim();
+  }
+
+  function renderStats() {
+    const st = (appData.summary && appData.summary.stats) || {};
+    document.getElementById('statsGrid').innerHTML = `
+      <div class="stat-box"><div class="num">${st.qualifiedPool ?? '-'}</div><div class="lbl">合格觀察池</div></div>
+      <div class="stat-box"><div class="num c-green">${st.strongBothMA ?? '-'}</div><div class="lbl">站上雙均線</div></div>
+      <div class="stat-box"><div class="num c-amber">${st.hold60MA ?? '-'}</div><div class="lbl">守穩季線</div></div>
+      <div class="stat-box"><div class="num c-muted">${st.twseCount ?? 0}/${st.tpexCount ?? 0}</div><div class="lbl">上市 / 上櫃</div></div>
+    `;
+  }
+
+  function statusClass(status) {
+    if (!status) return '';
+    if (status.includes('雙均線')) return 'tag-strong';
+    if (status.includes('季線')) return 'tag-hold';
+    return 'tag-warn';
+  }
+
+  function fmt(n, digits = 1) {
+    if (n === null || n === undefined || isNaN(n)) return '-';
+    return Number(n).toFixed(digits);
+  }
+
+  function stockCardHTML(s, displayRank, extraScoreLabel) {
+    const cleanCode = String(s.ticker || '').replace('.TWO', '').replace('.TW', '');
+    return `
+      <div class="stock-card" onclick="this.classList.toggle('open')">
+        <div class="card-top">
+          <div class="left-info">
+            <span class="rank-badge">#${displayRank}</span>
+            <div>
+              <span class="stock-name">${s.name}</span>
+              <span class="stock-ticker">${cleanCode}</span>
+              <div style="margin-top:3px; display:flex; gap:4px; flex-wrap:wrap;">
+                <span class="tag">${s.market}</span>
+                <span class="tag">${s.industry}</span>
+                <span class="tag ${statusClass(s.status)}">${s.status.replace(/[✅⚠️]/g, '').trim()}</span>
+              </div>
+            </div>
+          </div>
+          <div class="price-col">
+            <div class="price-val">${s.close}</div>
+            <div class="score-val">${extraScoreLabel || ('總分 ' + fmt(s.score, 1))}</div>
+          </div>
+        </div>
+        <div class="metrics-row">
+          <div class="metric"><span class="k">硬停損(-8%)</span><span class="v c-red">${fmt(s.stopLossV3, 2)}</span></div>
+          <div class="metric"><span class="k">近3月YoY</span><span class="v c-green">${fmt(s.rev3mYoY, 1)}%</span></div>
+          <div class="metric"><span class="k">毛利率</span><span class="v">${fmt(s.grossMargin, 1)}%</span></div>
+          <div class="metric"><span class="k">離52W高</span><span class="v c-accent">${fmt(s.ratio52w, 3)}</span></div>
+        </div>
+        <div class="detail-box">
+          <div class="detail-grid">
+            <div><span>20日均線</span><strong>${fmt(s.ma20, 2)}</strong></div>
+            <div><span>60日季線</span><strong>${fmt(s.ma60, 2)}</strong></div>
+            <div><span>52週最高</span><strong>${fmt(s.high52w, 2)}</strong></div>
+            <div><span>60日RS漲幅</span><strong>${fmt(s.rs60, 1)}%</strong></div>
+            <div><span>最新月YoY</span><strong>${fmt(s.rev1mYoY, 1)}%</strong></div>
+            <div><span>營益率</span><strong>${fmt(s.opMargin, 1)}%</strong></div>
+            <div><span>20日均量</span><strong>${fmt(s.vol20M, 1)} 百萬</strong></div>
+            <div><span>原池排名</span><strong>#${s.origRank}</strong></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTop20() {
+    const list = appData.top20 || [];
+    const el = document.getElementById('top20List');
+    if (!list.length) { el.innerHTML = '<div class="empty-tip">目前無 Top 20 資料</div>'; return; }
+    el.innerHTML = list.map(s => stockCardHTML(s, s.rank)).join('');
+  }
+
+  function setPoolFilter(f, btn) {
+    poolFilter = f;
+    document.querySelectorAll('#filterChips .chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderPool();
+  }
+
+  function renderPool() {
+    if (!appData) return;
+    const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+    const sortBy = document.getElementById('poolSort').value;
+    let list = [...(appData.pool || [])];
+
+    list = list.filter(s => {
+      if (poolFilter === 'STRONG' && !s.status.includes('雙均線')) return false;
+      if (poolFilter === 'HOLD' && !s.status.includes('守穩季線')) return false;
+      if (poolFilter === 'WARN' && !s.status.includes('跌破')) return false;
+      if ((poolFilter === '上市' || poolFilter === '上櫃') && s.market !== poolFilter) return false;
+      if (kw) {
+        const hay = `${s.ticker} ${s.name} ${s.industry}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+
+    list.sort((a, b) => (Number(b[sortBy]) || -9999) - (Number(a[sortBy]) || -9999));
+    document.getElementById('poolCountText').textContent = `符合 ${list.length} 檔（點擊卡片看均線詳情）`;
+
+    const el = document.getElementById('poolList');
+    el.innerHTML = list.length
+      ? list.slice(0, 100).map((s, idx) => stockCardHTML(s, idx + 1)).join('')
+      : '<div class="empty-tip">找不到符合條件的標的</div>';
+  }
+
+  function calcPctRanks(arr, getter) {
+    const vals = arr.map((item, i) => ({ i, v: Number(getter(item)) || 0 }))
+      .sort((a, b) => a.v - b.v);
+    const ranks = new Array(arr.length).fill(50);
+    const denom = Math.max(arr.length - 1, 1);
+    vals.forEach((o, idx) => { ranks[o.i] = (idx / denom) * 100; });
+    return ranks;
+  }
+
+  function renderSim() {
+    const wH = Number(document.getElementById('wHigh').value);
+    const wR = Number(document.getElementById('wRs').value);
+    const wF = Number(document.getElementById('wFund').value);
+    document.getElementById('wHighVal').textContent = wH + '%';
+    document.getElementById('wRsVal').textContent = wR + '%';
+    document.getElementById('wFundVal').textContent = wF + '%';
+
+    if (!appData || !appData.pool) return;
+    const onlyPass = document.getElementById('simOnlyPass').checked;
+    const base = appData.pool.filter(s => !onlyPass || !s.status.includes('跌破'));
+    if (!base.length) {
+      document.getElementById('simList').innerHTML = '<div class="empty-tip">無符合條件標的</div>';
+      return;
+    }
+
+    const sumW = Math.max(wH + wR + wF, 1);
+    const rHigh = calcPctRanks(base, s => s.ratio52w);
+    const rRs = calcPctRanks(base, s => s.rs60);
+    const rRev = calcPctRanks(base, s => s.rev3mYoY);
+    const rGm = calcPctRanks(base, s => s.grossMargin);
+
+    const scored = base.map((s, i) => {
+      const fundScore = (rRev[i] + rGm[i]) / 2;
+      const simScore = (rHigh[i] * wH + rRs[i] * wR + fundScore * wF) / sumW;
+      return { ...s, simScore };
+    }).sort((a, b) => b.simScore - a.simScore);
+
+    document.getElementById('simList').innerHTML = scored.slice(0, 20)
+      .map((s, idx) => stockCardHTML(s, idx + 1, `試算 ${fmt(s.simScore, 1)} (原#${s.rank})`))
+      .join('');
+  }
+
+  function resetSim() {
+    document.getElementById('wHigh').value = 40;
+    document.getElementById('wRs').value = 30;
+    document.getElementById('wFund').value = 30;
+    renderSim();
+  }
+
+  function switchTab(name, btn) {
+    ['top20', 'pool', 'sim'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = (t === name) ? 'block' : 'none';
+    });
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function openSettings() {
+    document.getElementById('apiUrlInput').value = localStorage.getItem(STORAGE_KEYS.URL) || DEFAULT_API_URL;
+    document.getElementById('apiTokenInput').value = localStorage.getItem(STORAGE_KEYS.TOKEN) || DEFAULT_TOKEN;
+    document.getElementById('settingsModal').classList.add('show');
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('show');
+  }
+
+  function saveSettings() {
+    const url = document.getElementById('apiUrlInput').value.trim();
+    const token = document.getElementById('apiTokenInput').value.trim();
+    localStorage.setItem(STORAGE_KEYS.URL, url);
+    localStorage.setItem(STORAGE_KEYS.TOKEN, token);
+    closeSettings();
+    fetchData(true);
+  }
+
+  // 註冊 PWA Service Worker（讓 PWABuilder 通過離線與安裝檢查）
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  init();
+</script>
+</body>
+</html>
