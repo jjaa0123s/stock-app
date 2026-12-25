@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="theme-color" content="#0f172a" />
-<meta name="description" content="台股量化五關雙軌選股 v3.0 行動看板" />
+<meta name="description" content="台股量化五關雙軌選股 v3.0 與 0050 方案5 行動看板" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" type="image/png" href="./icon.png" />
 <link rel="apple-touch-icon" href="./icon.png" />
@@ -78,9 +78,9 @@
     font-size: 10px; padding: 2px 6px; border-radius: 4px;
     background: var(--card-2); color: var(--muted);
   }
-  .tag-strong { background: rgba(34, 197, 94, 0.15); color: var(--green); }
-  .tag-hold { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
-  .tag-warn { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+  .tag-strong { background: rgba(34, 197, 94, 0.16); color: var(--green); }
+  .tag-hold { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+  .tag-warn { background: rgba(239, 68, 68, 0.16); color: var(--red); }
 
   .price-col { text-align: right; flex-shrink: 0; }
   .price-val { font-size: 17px; font-weight: 700; }
@@ -102,6 +102,61 @@
   .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 12px; }
   .detail-grid div { display: flex; justify-content: space-between; }
   .detail-grid span:first-child { color: var(--muted); }
+
+  /* 0050 大盤與方案 5 樣式 */
+  .signal-card {
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    border: 1px solid var(--border); background: var(--card);
+  }
+  .signal-card.sig-buy, .signal-card.sig-hold { border-color: rgba(34, 197, 94, 0.55); background: linear-gradient(180deg, rgba(34,197,94,0.10), var(--card)); }
+  .signal-card.sig-sell { border-color: rgba(239, 68, 68, 0.65); background: linear-gradient(180deg, rgba(239,68,68,0.12), var(--card)); }
+  .signal-card.sig-wait { border-color: rgba(245, 158, 11, 0.45); background: linear-gradient(180deg, rgba(245,158,11,0.08), var(--card)); }
+  .sig-title { font-size: 15px; font-weight: 800; }
+  .sig-desc { font-size: 12px; color: var(--text); margin-top: 6px; opacity: 0.92; }
+  .sig-checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .sig-pill { font-size: 11px; padding: 3px 8px; border-radius: 6px; background: var(--card-2); color: var(--muted); }
+  .sig-pill.ok { color: var(--green); background: rgba(34,197,94,0.14); }
+  .sig-pill.no { color: var(--red); background: rgba(239,68,68,0.14); }
+
+  .mkt-hero {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
+  }
+  .mkt-hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .mkt-price { font-size: 26px; font-weight: 800; line-height: 1.1; }
+  .ma-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .ma-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px; text-align: center;
+  }
+  .ma-card .ma-title { font-size: 11px; color: var(--muted); }
+  .ma-card .ma-val { font-size: 17px; font-weight: 700; margin: 4px 0; }
+  .ma-card .ma-sub { font-size: 11px; }
+  .panel-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; margin-bottom: 12px;
+  }
+  .panel-title { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: var(--text); display:flex; justify-content:space-between; align-items:center; }
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .mini-table th, .mini-table td {
+    padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: right;
+  }
+  .mini-table th:first-child, .mini-table td:first-child { text-align: left; }
+  .mini-table th { color: var(--muted); font-weight: 600; font-size: 11px; }
+
+  .trade-item {
+    border: 1px solid var(--border); background: var(--card-2);
+    border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 12px;
+  }
+  .trade-item.open-trade { border-color: rgba(56, 189, 248, 0.55); }
+  .trade-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .trade-dates { color: var(--muted); font-size: 11px; }
+  .trade-ret { font-weight: 700; font-size: 14px; }
+  .trade-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
+  .trade-grid span { display: block; font-size: 10px; color: var(--muted); }
+  .trade-reason { font-size: 11px; color: var(--accent); padding-top: 5px; border-top: 1px dashed var(--border); }
 
   /* 搜尋與篩選 */
   .search-input {
@@ -143,11 +198,11 @@
     border-radius: 8px; padding: 7px 12px; cursor: pointer; font-size: 12px;
   }
 
-  /* 底部導覽列 */
+  /* 底部導覽列（4 分頁） */
   nav.bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
     background: rgba(15, 23, 42, 0.96); border-top: 1px solid var(--border);
-    display: grid; grid-template-columns: repeat(3, 1fr); height: 60px;
+    display: grid; grid-template-columns: repeat(4, 1fr); height: 60px;
   }
   .nav-item {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -225,7 +280,12 @@
     <div id="poolList"></div>
   </section>
 
-  <!-- 分頁 3：本機權重模擬 -->
+  <!-- 分頁 3：0050 大盤與方案 5 訊號 -->
+  <section id="tab-market" style="display:none;">
+    <div id="marketContent"></div>
+  </section>
+
+  <!-- 分頁 4：本機權重模擬 -->
   <section id="tab-sim" style="display:none;">
     <div class="sim-panel">
       <div style="font-weight:700; margin-bottom:10px;">本機權重試算（不修改雲端原表）</div>
@@ -255,6 +315,7 @@
 <nav class="bottom-nav">
   <button class="nav-item active" onclick="switchTab('top20', this)"><span class="ico">🏆</span>Top 20</button>
   <button class="nav-item" onclick="switchTab('pool', this)"><span class="ico">🔍</span>觀察池</button>
+  <button class="nav-item" onclick="switchTab('market', this)"><span class="ico">📈</span>0050大盤</button>
   <button class="nav-item" onclick="switchTab('sim', this)"><span class="ico">🎛️</span>權重試算</button>
 </nav>
 
@@ -274,7 +335,6 @@
 </div>
 
 <script>
-  // 上傳公開 GitHub Pages 時務必維持留空，裝好 APK 後於手機右上角 ⚙️ 貼上即可
   const DEFAULT_API_URL = '';
   const DEFAULT_TOKEN = '';
 
@@ -288,7 +348,6 @@
   let poolFilter = 'ALL';
 
   function init() {
-    // 1. 秒開：優先讀取手機本機快取
     const cached = localStorage.getItem(STORAGE_KEYS.DATA);
     if (cached) {
       try {
@@ -297,7 +356,6 @@
       } catch (e) {}
     }
 
-    // 2. 檢查是否有設定 API 網址
     const url = localStorage.getItem(STORAGE_KEYS.URL) || DEFAULT_API_URL;
     if (!url) {
       openSettings();
@@ -350,6 +408,7 @@
     renderStats();
     renderTop20();
     renderPool();
+    renderMarket();
     renderSim();
   }
 
@@ -424,6 +483,161 @@
     const el = document.getElementById('top20List');
     if (!list.length) { el.innerHTML = '<div class="empty-tip">目前無 Top 20 資料</div>'; return; }
     el.innerHTML = list.map(s => stockCardHTML(s, s.rank)).join('');
+  }
+
+  function renderMarket() {
+    const el = document.getElementById('marketContent');
+    const m = appData && appData.market0050;
+    if (!m) {
+      el.innerHTML = '<div class="empty-tip">尚未取得 0050 大盤資料，請確認 Apps Script 已填入《大盤策略統計》試算表 ID 並發佈新版本，再按右上角「🔄 更新」。</div>';
+      return;
+    }
+    if (m.error) {
+      el.innerHTML = `<div class="empty-tip">${m.error}</div>`;
+      return;
+    }
+
+    const chgColor = m.dailyChgPct >= 0 ? 'c-green' : 'c-red';
+    const chgSign = m.dailyChgPct >= 0 ? '+' : '';
+
+    // 1. 方案 5 今日訊號燈號卡片
+    const sig = m.plan5Signal;
+    let signalHTML = '';
+    if (sig) {
+      const sigClass = 'sig-' + String(sig.code || 'wait').toLowerCase();
+      const posInfo = sig.isHolding
+        ? `<div style="margin-top:8px; font-size:12px; color:var(--accent);">目前部位：<strong>持有中</strong>（${sig.buyDate} @ ${sig.buyPrice} 進場，未實現報酬 ${sig.unrealizedRet}）</div>`
+        : `<div style="margin-top:8px; font-size:12px; color:var(--muted);">目前部位：<strong>空手</strong>（近60日最大回撤 ${sig.dd60Pct}%，抄底門檻 -15%）</div>`;
+
+      const ck = sig.checks || {};
+      signalHTML = `
+        <div class="signal-card ${sigClass}">
+          <div class="sig-title">${sig.label}</div>
+          <div class="sig-desc">${sig.actionText}</div>
+          ${posInfo}
+          <div class="sig-checks">
+            <span class="sig-pill ${ck.above200 ? 'ok' : 'no'}">${ck.above200 ? '✓ 站穩200MA年線' : '✕ 跌破200MA年線'}</span>
+            <span class="sig-pill ${ck.ma20Up ? 'ok' : 'no'}">${ck.ma20Up ? '✓ 20MA上揚' : '✕ 20MA下彎'}</span>
+            <span class="sig-pill ${ck.trendBuy ? 'ok' : ''}">${ck.trendBuy ? '✓ 符合順勢買點' : '— 非順勢買點'}</span>
+            <span class="sig-pill ${ck.bottomBuy ? 'ok' : ''}">${ck.bottomBuy ? '✓ 符合抄底買點' : '— 非抄底買點'}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. 三均線儀表板
+    const maCard = (title, val, biasVal, isAbove, isUp) => {
+      const posTxt = isAbove === null ? '-' : (isAbove ? '站上' : '跌破');
+      const posCls = isAbove ? 'c-green' : 'c-red';
+      const slopeTxt = isUp === null ? '' : (isUp ? '↗ 上揚' : '↘ 下彎');
+      const biasSign = biasVal >= 0 ? '+' : '';
+      return `
+        <div class="ma-card">
+          <div class="ma-title">${title}</div>
+          <div class="ma-val">${fmt(val, 2)}</div>
+          <div class="ma-sub ${posCls}">${posTxt} ${slopeTxt}</div>
+          <div class="ma-sub c-muted">乖離 ${biasVal !== null ? (biasSign + fmt(biasVal, 1) + '%') : '-'}</div>
+        </div>
+      `;
+    };
+
+    // 3. 方案 5 歷史交易明細清單
+    const trades = m.plan5Trades || [];
+    const tradesHTML = trades.length ? `
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>🌟 方案 5 歷史買賣明細（最新在前）</span>
+          <span style="font-size:11px; color:var(--muted);">共 ${trades.length} 筆</span>
+        </div>
+        ${trades.map(t => {
+          const isNeg = String(t.ret).includes('-') || String(t.pnl).includes('-');
+          const retCls = isNeg ? 'c-red' : 'c-green';
+          return `
+            <div class="trade-item ${t.isOpen ? 'open-trade' : ''}">
+              <div class="trade-head">
+                <div>
+                  <span class="rank-badge">#${t.seq}</span>
+                  <span class="trade-dates" style="margin-left:6px;">${t.buyDate} → ${t.sellDate}</span>
+                </div>
+                <span class="trade-ret ${retCls}">${t.ret}</span>
+              </div>
+              <div class="trade-grid">
+                <div><span>買進價</span><strong>${t.buyPrice}</strong></div>
+                <div><span>${t.isOpen ? '最新價' : '賣出價'}</span><strong>${t.sellPrice}</strong></div>
+                <div><span>淨損益(元)</span><strong class="${retCls}">${t.pnl}</strong></div>
+              </div>
+              <div class="trade-reason">${t.reason}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    ` : '<div class="panel-card"><div class="empty-tip" style="padding:16px;">未讀取到方案 5 明細（請確認 0050_回測報告 第 49 列起有資料）</div></div>';
+
+    // 4. 近 5 日收盤對照
+    const recentRows = (m.recent5 || []).map(r => {
+      const c20 = r.ma20 ? (r.close >= r.ma20 ? 'c-green' : 'c-red') : '';
+      const c60 = r.ma60 ? (r.close >= r.ma60 ? 'c-green' : 'c-red') : '';
+      return `
+        <tr>
+          <td>${r.date}</td>
+          <td><strong>${fmt(r.close, 2)}</strong></td>
+          <td class="${c20}">${fmt(r.ma20, 2)}</td>
+          <td class="${c60}">${fmt(r.ma60, 2)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    // 5. 回測基準卡片
+    const btHTML = m.backtest ? `
+      <div class="panel-card">
+        <div class="panel-title">策略回測基準（${m.backtest.period || '歷史區間'}）</div>
+        <div class="detail-grid" style="font-size:12px;">
+          <div><span>直接長持報酬</span><strong>${m.backtest.buyHoldRet}</strong></div>
+          <div><span>長持最大回撤</span><strong class="c-muted">${m.backtest.buyHoldMdd}</strong></div>
+          <div><span>方案5 (1x年線保護)</span><strong class="c-green">${m.backtest.plan5Ret}</strong></div>
+          <div><span>方案5 回撤/勝率</span><strong class="c-accent">${m.backtest.plan5Mdd} / ${m.backtest.plan5WinRate || '-'}</strong></div>
+          <div><span>方案6 (1.5x旗艦)</span><strong class="c-amber">${m.backtest.plan6Ret}</strong></div>
+          <div><span>方案6 最大回撤</span><strong class="c-accent">${m.backtest.plan6Mdd}</strong></div>
+        </div>
+      </div>
+    ` : '';
+
+    el.innerHTML = `
+      ${signalHTML}
+
+      <div class="mkt-hero">
+        <div class="mkt-hero-top">
+          <div>
+            <div style="font-size:13px; color:var(--muted);">元大台灣50（0050）最新收盤</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">資料日期：${m.date} · 成交 ${Number(m.volLots || 0).toLocaleString()} 張</div>
+            <div style="font-size:12px; margin-top:6px;">
+              月季線：${m.ma20Above60 ? '<span class="c-green">多頭排列 (20MA ≥ 60MA)</span>' : '<span class="c-red">死叉結構 (20MA &lt; 60MA)</span>'}
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="mkt-price">${fmt(m.close, 2)}</div>
+            <div class="${chgColor}" style="font-size:13px; font-weight:700; margin-top:3px;">${chgSign}${fmt(m.dailyChgPct, 2)}%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ma-grid">
+        ${maCard('20MA 月線', m.ma20, m.bias20, m.above20, m.ma20Up)}
+        ${maCard('60MA 季線', m.ma60, m.bias60, m.above60, m.ma60Up)}
+        ${maCard('200MA 年線', m.ma200, m.bias200, m.above200, m.ma200Up)}
+      </div>
+
+      ${tradesHTML}
+
+      <div class="panel-card">
+        <div class="panel-title">近 5 日收盤與月／季線對照</div>
+        <table class="mini-table">
+          <thead><tr><th>日期</th><th>收盤</th><th>20MA</th><th>60MA</th></tr></thead>
+          <tbody>${recentRows}</tbody>
+        </table>
+      </div>
+      ${btHTML}
+    `;
   }
 
   function setPoolFilter(f, btn) {
@@ -510,7 +724,7 @@
   }
 
   function switchTab(name, btn) {
-    ['top20', 'pool', 'sim'].forEach(t => {
+    ['top20', 'pool', 'market', 'sim'].forEach(t => {
       document.getElementById('tab-' + t).style.display = (t === name) ? 'block' : 'none';
     });
     document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
@@ -536,7 +750,6 @@
     fetchData(true);
   }
 
-  // 註冊 PWA Service Worker（讓 PWABuilder 通過離線與安裝檢查）
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
